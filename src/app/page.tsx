@@ -1,65 +1,133 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+import { useEffect, useState } from "react";
+import { CheckCircle2Icon, CircleDashedIcon, Clock4Icon, EditIcon, ListFilterIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
+import { toast } from "@pheralb/toast";
+
+export default function HomePage() {
+    const [search, setSearch] = useState('');
+
+    useEffect(() => {
+        toast.default({
+            text: "¡Bienvenidx Samuel! ✨",
+            description: "Explora y organiza tus tareas de manera eficiente. ¡Comienza ahora!",
+            icon: "🎉",
+        });
+    }, []);
+
+    return (
+        <section className="flex flex-col p-5 md:p-8 space-y-8 mx-auto max-w-7xl">
+            <header className="max-w-7xl mx-auto w-full">
+                <h1 className="text-2xl md:text-3xl 2xl:text-4xl font-black text-balance leading-tight text-white">
+                    Listado de Tareas
+                </h1>
+
+                <p className="text-sm md:text-base xl:text-lg text-neutral-400 text-pretty leading-relaxed">
+                    Gestiona y organiza tus tareas diarias de manera eficiente, fácil y rápida.
+                </p>
+            </header>
+
+            <article className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="flex items-center max-sm:justify-center border gap-4 border-border bg-card rounded-xl p-4">
+                    <section className="hidden sm:flex items-center justify-center bg-blue-500/10 p-3 rounded-xl">
+                        <ListFilterIcon className="text-blue-500 size-4 md:size-5" />
+                    </section>
+                    <section className="flex flex-col max-sm:items-center max-sm:gap-3">
+                        <p className="text-blue-500 font-bold text-xl md:text-2xl">6</p>
+                        <p className="text-neutral-400 text-xs md:text-sm">Total</p>
+                    </section>
+                </div>
+                <div className="flex items-center max-sm:justify-center border gap-4 border-border bg-card rounded-xl p-4">
+                    <section className="hidden sm:flex items-center justify-center bg-red-500/10 p-3 rounded-xl">
+                        <CircleDashedIcon className="text-red-500 size-4 md:size-5" />
+                    </section>
+                    <section className="flex flex-col max-sm:items-center max-sm:gap-3">
+                        <p className="text-red-500 font-bold text-xl md:text-2xl">3</p>
+                        <p className="text-neutral-400 text-xs md:text-sm">Pendientes</p>
+                    </section>
+                </div>
+                <div className="flex items-center max-sm:justify-center border gap-4 border-border bg-card rounded-xl p-4">
+                    <section className="hidden sm:flex items-center justify-center bg-white/10 p-3 rounded-xl">
+                        <Clock4Icon className="text-white size-4 md:size-5" />
+                    </section>
+                    <section className="flex flex-col max-sm:items-center max-sm:gap-3">
+                        <p className="text-white font-bold text-xl md:text-2xl">2</p>
+                        <p className="text-neutral-400 text-xs md:text-sm">En progreso</p>
+                    </section>
+                </div>
+                <div className="flex items-center max-sm:justify-center border gap-4 border-border bg-card rounded-xl p-4">
+                    <section className="hidden sm:flex items-center justify-center bg-green-500/10 p-3 rounded-xl">
+                        <CheckCircle2Icon className="text-green-500 size-4 md:size-5" />
+                    </section>
+                    <section className="flex flex-col max-sm:items-center max-sm:gap-3">
+                        <p className="text-green-500 font-bold text-xl md:text-2xl">1</p>
+                        <p className="text-neutral-400 text-xs md:text-sm">Completadas</p>
+                    </section>
+                </div>
+            </article>
+
+            <article className="flex flex-col xl:flex-row items-center justify-between gap-5">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+                    <button className="flex items-center justify-center gap-2 py-2 px-5 rounded-lg bg-dark-blue hover:bg-blue-950 transition-colors duration-200 border border-blue-950 text-light-blue text-xs md:text-sm cursor-pointer">
+                        <p>Todas</p>
+                    </button>
+                    <button className="flex items-center justify-center gap-2 py-2 px-5 rounded-lg bg-dark-red hover:bg-red-950 transition-colors duration-200 border border-red-950 text-light-red text-xs md:text-sm cursor-pointer">
+                        <p>Pendientes</p>
+                    </button>
+                    <button className="flex items-center justify-center gap-2 py-2 px-5 rounded-lg bg-zinc-950 hover:bg-zinc-700 transition-colors duration-200 border border-zinc-700 text-white text-xs md:text-sm cursor-pointer">
+                        <p>En progreso</p>
+                    </button>
+                    <button className="flex items-center justify-center gap-2 py-2 px-5 rounded-lg bg-dark-green hover:bg-green-900 transition-colors duration-200 border border-green-900 text-light-green text-xs md:text-sm cursor-pointer">
+                        <p>Completadas</p>
+                    </button>
+                </div>
+                <div className="flex flex-col md:flex-row items-center justify-end gap-5">
+                    {/* Buscador */}
+                    <div className="relative w-full md:w-auto">
+                        <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 size-4" />
+                        <input
+                            type="text"
+                            placeholder="Buscar tareas..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="w-full px-10 py-2 bg-input border border-neutral-800 rounded-lg text-white placeholder:text-neutral-400 hover:border-primary duration-200 focus:outline-none focus:border-primary text-sm"
+                        />
+                    </div>
+                    <button
+                        onClick={() => { }}
+                        className="flex items-center gap-2 bg-primary text-white hover:bg-primary/40 transition duration-200 px-5 py-2 rounded-lg font-semibold text-xs md:text-sm w-full md:w-auto justify-center cursor-pointer">
+                        <PlusIcon className="size-4 md:size-5" />
+                        Nueva Tarea
+                    </button>
+                </div>
+            </article>
+
+            <article className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="space-y-5 bg-card border border-border border-l border-l-green-500 hover:border-green-500 transition-colors duration-200 p-5 rounded-2xl">
+                    <header className="inline-flex items-center justify-center gap-1 bg-dark-green text-green-500 border border-green-500 py-1 px-2 rounded-full text-xs">
+                        <CheckCircle2Icon className="size-3" />
+                        <p>Completada</p>
+                    </header>
+                    <div className="space-y-2">
+                        <h2 className="text-white text-base md:text-lg">Diseñar interfaz de usuario</h2>
+                        <p className="text-neutral-500 text-xs md:text-sm">Crear los mockups y prototipos de la nueva landing page</p>
+                    </div>
+                    <footer className="flex items-center justify-between border-t border-border pt-5">
+                        <div className="bg-primary/20 p-2 rounded-full">
+                            <p className="text-primary text-xs font-medium">SC</p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <button className="flex items-center gap-2 py-2 px-4 rounded-lg bg-zinc-950 hover:bg-zinc-700 transition-colors duration-200 border border-zinc-700 text-white text-xs cursor-pointer">
+                                <EditIcon className=" size-4" />
+                                Editar Tarea
+                            </button>
+                            <button className="py-2 px-4 rounded-lg bg-dark-red hover:bg-red-950 transition-colors duration-200 border border-red-950 text-light-red cursor-pointer">
+                                <Trash2Icon className="size-4" />
+                            </button>
+                        </div>
+                    </footer>
+                </div>
+            </article>
+        </section>
+    );
 }

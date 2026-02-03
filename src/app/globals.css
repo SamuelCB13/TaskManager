@@ -1,26 +1,101 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+    --color-primary: oklch(0.6657 0.1847 46.08);
+    --color-secondary: oklch(0.2393 0 0);
+    --color-input: oklch(0.2393 0 0);
+    --color-border: oklch(0.2686 0 0);
+    --color-card: oklch(0.1913 0 0);
+    --color-dark-blue: oklch(0.1295 0.0637 273.04);
+    --color-light-blue: oklch(0.669 0.18368 248.8066);
+    --color-dark-red: oklch(0.1698 0.0538 24.97);
+    --color-light-red: oklch(0.628 0.2577 29.23);
+    --color-dark-green: oklch(0.2134 0.0644 142.9);
+    --color-light-green: oklch(0.8664 0.294827 142.4953);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Scrollbar oscuro para navegadores basados en WebKit (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+    width: 8px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+::-webkit-scrollbar-track {
+    background: #0a0a0a;
+    /* Fondo oscuro del track */
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+::-webkit-scrollbar-thumb {
+    background-color: #262626;
+    /* Color del scroll */
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+    /* Color al pasar el mouse */
+}
+
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #262626 #0a0a0a;
+}
+
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fadeIn {
+    animation: fadeIn .5s ease-in-out forwards;
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 0;
+        transform: translateY(-40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fadeOut {
+    animation: fadeOut .5s ease-in-out forwards;
+}
+
+.toast-dark {
+    background-color: #0a0a0a !important;
+    color: white !important;
+    border: 1px solid #262626 !important;
+    font-family: 'Inter', sans-serif !important;
+    border-radius: 12px !important;
+}
+
+.slider::-webkit-slider-thumb {
+    appearance: none;
+    height: 22px;
+    width: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+    height: 22px;
+    width: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    border: none;
 }
