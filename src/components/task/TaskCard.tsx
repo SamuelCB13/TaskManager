@@ -1,5 +1,6 @@
 import { CheckCircle2Icon, CircleDashedIcon, Clock4Icon, EditIcon, Trash2Icon } from "lucide-react";
 import { Task } from "@/components/modal/interfaces";
+import { useAuth } from "@/context/AuthContext";
 
 interface TaskCardProps {
     task: Task;
@@ -31,13 +32,24 @@ const statusStyles = {
 export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
     const styles = statusStyles[task.status];
 
+    const { isAuthenticated, user } = useAuth();
+
+    if (!isAuthenticated || !user) return null;
+
+    const initials = user.name
+        .split(" ")
+        .map(n => n[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+
     return (
         <div
             className={`
                 space-y-5 bg-card border border-border
                 border-l-2 ${styles.border}
                 transition-colors duration-200
-                p-5 rounded-2xl
+                p-5 rounded-2xl animate-fadeIn
             `}
         >
             <header
@@ -62,7 +74,7 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
 
             <footer className="flex items-center justify-between border-t border-border pt-5">
                 <div className="bg-zinc-950 border border-zinc-700 p-2 rounded-full">
-                    <p className="text-white text-xs font-medium">SC</p>
+                    <p className="text-white text-xs font-medium">{initials}</p>
                 </div>
 
                 <div className="flex items-center gap-4">
@@ -75,7 +87,7 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
                     </button>
 
                     <button
-                        onClick={() => onDelete(task.id)}
+                        onClick={() => task.id !== undefined && onDelete(task.id)}
                         className="py-2 px-4 rounded-lg bg-dark-red hover:bg-red-950 transition-colors duration-200 border border-red-950 text-light-red cursor-pointer"
                     >
                         <Trash2Icon className="size-4" />

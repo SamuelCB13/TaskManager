@@ -1,4 +1,4 @@
-import { CheckCircle2Icon, MessageSquareMoreIcon, SaveIcon, ScrollTextIcon, XIcon } from "lucide-react";
+import { AlertCircleIcon, CheckCircle2Icon, MessageSquareMoreIcon, SaveIcon, ScrollTextIcon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Task, TaskFormState } from "./interfaces";
 
@@ -31,17 +31,28 @@ export function TaskModal({ open, task, onClose, onSave }: TaskModalProps) {
                 status: "pending",
             });
         }
-    }, [task]);
+    }, [task, open]);
 
     const handleSave = () => {
-        const newTask: Task = {
-            id: task?.id ?? Date.now(),
-            ...form,
-        };
+        if (task) {
+            // ✏️ Editar
+            onSave({
+                id: task.id,
+                ...form,
+            });
+        } else {
+            // ➕ Crear
+            onSave({
+                ...form,
+            });
+        }
 
-        onSave(newTask);
         onClose();
     };
+
+    const isFormValid = form.title.trim() !== ""
+        && form.description.trim() !== ""
+        && form.status.trim() !== "";
 
     if (!open) return null;
 
@@ -58,7 +69,7 @@ export function TaskModal({ open, task, onClose, onSave }: TaskModalProps) {
                 <header className="space-y-3">
                     <div className="flex flex-col md:flex-row text-center items-center justify-between gap-2">
                         <h2 className="text-2xl md:text-3xl 2xl:text-4xl font-black text-balance leading-tight text-white">
-                            Nueva Tarea
+                            {task ? "Editar Tarea" : "Nueva Tarea"}
                         </h2>
                         <p className="block text-xs md:text-sm text-neutral-600 italic">
                             Los campos marcados con  <span className="text-primary font-bold">*</span> son obligatorios.
@@ -66,7 +77,7 @@ export function TaskModal({ open, task, onClose, onSave }: TaskModalProps) {
                     </div>
 
                     <p className="text-sm md:text-base text-neutral-400 text-pretty leading-relaxed">
-                        Crea una nueva tarea llenando los detalles a continuación.
+                        {task ? "Modifica los detalles de la tarea según sea necesario." : "Crea una nueva tarea llenando los detalles a continuación."}
                     </p>
                 </header>
 
@@ -136,7 +147,14 @@ export function TaskModal({ open, task, onClose, onSave }: TaskModalProps) {
                     </div>
                 </article>
 
-                <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+                {!isFormValid && (
+                    <p className="flex items-center justify-center gap-1 text-xs text-red-500 italic font-bold">
+                        <AlertCircleIcon className="size-4" />
+                        Por favor, completa todos los campos obligatorios antes de guardar.
+                    </p>
+                )}
+
+                <div className="flex items-center justify-between gap-3">
                     <button
                         onClick={() => onClose()}
                         className="flex items-center gap-2 text-white bg-black hover:bg-neutral-800 transition duration-200 px-5 py-2 rounded-lg font-semibold text-xs xl:text-sm justify-center border border-neutral-800 cursor-pointer"
@@ -147,9 +165,10 @@ export function TaskModal({ open, task, onClose, onSave }: TaskModalProps) {
 
                     <button
                         onClick={() => handleSave()}
-                        className="flex items-center gap-2 text-white bg-primary hover:bg-primary/40 transition duration-200 px-5 py-2 rounded-lg font-semibold text-xs xl:text-sm justify-center cursor-pointer"
+                        disabled={!isFormValid}
+                        className={`flex items-center gap-2 text-white bg-primary hover:bg-primary/40 transition duration-200 px-5 py-2 rounded-lg font-semibold text-xs xl:text-sm justify-center ${!isFormValid ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
                     >
-                        Guardar Tarea
+                        {task ? "Editar Tarea" : "Crear Tarea"}
                         <SaveIcon className="size-4 md:size-5" />
                     </button>
                 </div>

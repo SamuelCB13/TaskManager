@@ -5,7 +5,7 @@ export interface TaskFormState {
 }
 
 export interface Task {
-    id: number;
+    id?: number;
     title: string;
     description: string;
     status: "pending" | "in_progress" | "done";

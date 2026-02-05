@@ -1,11 +1,51 @@
 "use client";
 
-import { CheckSquareIcon, EyeIcon, EyeOffIcon, LockIcon, MailCheckIcon } from "lucide-react";
+import { LoginForm } from "@/types/auth";
+import { CheckSquareIcon, EyeIcon, EyeOffIcon, KeySquareIcon, LoaderCircleIcon, LockIcon, MailCheckIcon } from "lucide-react";
 import Link from "next/link";
+import api from "@/lib/api";
 import { useState } from "react";
+import { toast } from "@pheralb/toast";
+import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false)
+
+    const [form, setForm] = useState<LoginForm>({
+        email: "",
+        password: "",
+    });
+
+    const [loading, setLoading] = useState(false);
+    const { login } = useAuth();
+
+    const handleLogin = async () => {
+        try {
+            setLoading(true);
+
+            const res = await api.post("/login", form);
+
+            login(res.data.token, res.data.user); // 🔥
+
+        } catch (error) {
+            console.warn("Login error:", error);
+            toast.error({
+                text: "Ha ocurrido un error.",
+                description: "Verifica tus credenciales e intenta de nuevo.",
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+
+        setForm((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
 
     return (
         <section className="flex flex-col items-center justify-center p-5 sm:p-8 space-y-8 mx-auto max-w-7xl min-h-screen">
@@ -33,7 +73,10 @@ export default function LoginPage() {
                     <div className="relative w-full">
                         <MailCheckIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400 size-4" />
                         <input
-                            type="text"
+                            type="email"
+                            name="email"
+                            value={form.email}
+                            onChange={handleChange}
                             placeholder="correo@gmail.com"
                             className="w-full px-11 py-3 bg-input border border-neutral-800 rounded-lg text-white placeholder:text-neutral-400 hover:border-primary duration-200 focus:outline-none focus:border-primary text-sm"
                         />
@@ -46,8 +89,10 @@ export default function LoginPage() {
                     <div className="relative w-full">
                         <LockIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400 size-4" />
                         <input
-                            id="password"
+                            name="password"
                             type={showPassword ? "text" : "password"}
+                            value={form.password}
+                            onChange={handleChange}
                             placeholder="••••••••"
                             className="w-full px-11 py-3 bg-input border border-border rounded-lg text-white placeholder:text-neutral-400 hover:border-primary duration-200 focus:outline-none focus:border-primary text-sm"
                         />
@@ -61,12 +106,24 @@ export default function LoginPage() {
                     </div>
                 </div>
                 <article className="flex flex-col items-center justify-center space-y-5">
-                    <Link
-                        href={"/"}
-                        className="bg-primary hover:bg-primary/50 w-full py-3 rounded-lg text-white font-medium text-sm transition-colors duration-200 cursor-pointer text-center"
+                    <button
+                        type="button"
+                        onClick={handleLogin}
+                        disabled={loading}
+                        className={`bg-primary hover:bg-primary/50 w-full py-3 rounded-lg text-white font-medium text-sm transition-colors duration-200 text-center ${loading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}`}
                     >
-                        Iniciar Sesión
-                    </Link>
+                        {loading ? (
+                            <div className="flex items-center justify-center gap-2">
+                                <LoaderCircleIcon className="size-4 md:size-5 animate-spin" />
+                                <p>Iniciando sesión...</p>
+                            </div>
+                        ) : (
+                            <div className="flex items-center justify-center gap-2">
+                                <KeySquareIcon className="size-4 md:size-5" />
+                                <p>Iniciar Sesión</p>
+                            </div>
+                        )}
+                    </button>
                     <div className="flex items-center w-full">
                         <div className="grow border-t border-neutral-600"></div>
                         <span className="mx-4 text-xs text-neutral-400">¿No tienes cuenta?</span>

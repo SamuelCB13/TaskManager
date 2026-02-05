@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { Toaster } from "@pheralb/toast";
 import Navbar from "@/components/layout/Navbar";
 import { XIcon } from "lucide-react";
+import { AuthProvider } from "@/context/AuthContext";
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
@@ -23,23 +24,25 @@ export default function RootLayout({
                 <div className="flex h-dvh">
                     {/* Contenido principal */}
                     <div className="flex flex-col flex-1">
-                        <Navbar />
-                        <main className="flex-1 overflow-y-scroll bg-neutral-950">
-                            {children}
-                            <Toaster
-                                position="bottom-right"
-                                toastOptions={{
-                                    animationOnClose: "swipe",
-                                    defaultCloseContent: <XIcon />,
-                                    classNames: {
-                                        toast: "toast-dark",
-                                    }
-                                }}
-                            />
-                        </main>
+                        <AuthProvider>
+                            <Navbar />
+                            <main className="flex-1 overflow-y-scroll bg-neutral-950">
+                                {children}
+                                <Toaster
+                                    position="bottom-right"
+                                    toastOptions={{
+                                        animationOnClose: "swipe",
+                                        defaultCloseContent: <XIcon />,
+                                        classNames: {
+                                            toast: "toast-dark",
+                                        }
+                                    }}
+                                />
+                            </main>
+                        </AuthProvider>
                     </div>
                 </div>
             </body>
-        </html>
+        </html >
     );
 }

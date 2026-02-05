@@ -1,11 +1,68 @@
 "use client";
 
+import { RegisterForm } from "@/types/auth";
 import { CheckSquareIcon, EyeIcon, EyeOffIcon, LockIcon, MailCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import api from "@/lib/api";
+import { toast } from "@pheralb/toast";
+import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
     const [showPassword, setShowPassword] = useState(false)
+    const [form, setForm] = useState<RegisterForm>({
+        name: "",
+        email: "",
+        password: "",
+        password_confirmation: "",
+    });
+
+    const [loading, setLoading] = useState(false);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setForm({
+            ...form,
+            [e.target.name]: e.target.value,
+        });
+    };
+
+    const router = useRouter();
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (form.password !== form.password_confirmation) {
+            toast.error({
+                text: "Las contraseñas no coinciden",
+            });
+            return;
+        }
+
+        try {
+            setLoading(true);
+
+            await api.post("/register", {
+                name: form.name,
+                email: form.email,
+                password: form.password,
+            });
+
+            toast.success({
+                text: "Cuenta creada con éxito.",
+            });
+
+            router.push("/login");
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } catch (error: any) {
+            toast.error({
+                text: "Ocurrió un error al registrar.",
+                description:
+                    error.response?.data?.message || "Intenta con otro correo",
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <section className="flex flex-col items-center justify-center p-5 sm:p-8 space-y-8 mx-auto max-w-7xl min-h-screen">
@@ -21,7 +78,7 @@ export default function RegisterPage() {
                 </p>
             </header>
 
-            <form className="space-y-5 rounded-2xl border border-border bg-card p-8 shadow-xl shadow-black/20 w-full max-w-md">
+            <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-border bg-card p-8 shadow-xl shadow-black/20 w-full max-w-md">
                 <header className="flex flex-col justify-center items-center">
                     <h2 className="text-lg text-primary font-bold">Crear Cuenta</h2>
                     <p className="text-sm text-neutral-400">Completa el formulario para registrarte</p>
@@ -33,6 +90,9 @@ export default function RegisterPage() {
                     <div className="relative w-full">
                         <MailCheckIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400 size-4" />
                         <input
+                            name="name"
+                            value={form.name}
+                            onChange={handleChange}
                             type="text"
                             placeholder="Tu nombre"
                             className="w-full px-11 py-3 bg-input border border-neutral-800 rounded-lg text-white placeholder:text-neutral-400 hover:border-primary duration-200 focus:outline-none focus:border-primary text-sm"
@@ -46,7 +106,10 @@ export default function RegisterPage() {
                     <div className="relative w-full">
                         <MailCheckIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400 size-4" />
                         <input
-                            type="text"
+                            name="email"
+                            value={form.email}
+                            onChange={handleChange}
+                            type="email"
                             placeholder="correo@gmail.com"
                             className="w-full px-11 py-3 bg-input border border-neutral-800 rounded-lg text-white placeholder:text-neutral-400 hover:border-primary duration-200 focus:outline-none focus:border-primary text-sm"
                         />
@@ -59,9 +122,11 @@ export default function RegisterPage() {
                     <div className="relative w-full">
                         <LockIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400 size-4" />
                         <input
-                            id="password"
+                            name="password"
+                            value={form.password}
+                            onChange={handleChange}
                             type={showPassword ? "text" : "password"}
-                            placeholder="Mínimo 8 caracteres"
+                            placeholder="Ingresa una contraseña"
                             className="w-full px-11 py-3 bg-input border border-border rounded-lg text-white placeholder:text-neutral-400 hover:border-primary duration-200 focus:outline-none focus:border-primary text-sm"
                         />
                         <button
@@ -80,7 +145,9 @@ export default function RegisterPage() {
                     <div className="relative w-full">
                         <LockIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 text-neutral-400 size-4" />
                         <input
-                            id="password"
+                            name="password_confirmation"
+                            value={form.password_confirmation}
+                            onChange={handleChange}
                             type={showPassword ? "text" : "password"}
                             placeholder="Repite tu contraseña"
                             className="w-full px-11 py-3 bg-input border border-border rounded-lg text-white placeholder:text-neutral-400 hover:border-primary duration-200 focus:outline-none focus:border-primary text-sm"
@@ -95,8 +162,12 @@ export default function RegisterPage() {
                     </div>
                 </div>
                 <article className="flex flex-col items-center justify-center space-y-5">
-                    <button className="bg-primary hover:bg-primary/50 w-full py-3 rounded-lg text-white font-medium text-sm transition-colors duration-200 cursor-pointer">
-                        Crear Cuenta
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="bg-primary hover:bg-primary/50 w-full py-3 rounded-lg text-white font-medium text-sm transition-colors duration-200 cursor-pointer"
+                    >
+                        {loading ? "Creando..." : "Crear Cuenta"}
                     </button>
                     <div className="flex items-center w-full">
                         <div className="grow border-t border-neutral-600"></div>
