@@ -1,7 +1,7 @@
 "use client";
 
 import { RegisterForm } from "@/types/auth";
-import { CheckSquareIcon, EyeIcon, EyeOffIcon, LockIcon, MailCheckIcon } from "lucide-react";
+import { CheckSquareIcon, EyeIcon, EyeOffIcon, Loader2Icon, LockIcon, LogInIcon, MailCheckIcon, UserRoundCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import api from "@/lib/api";
@@ -33,7 +33,7 @@ export default function RegisterPage() {
 
         if (form.password !== form.password_confirmation) {
             toast.error({
-                text: "Las contraseñas no coinciden",
+                text: "Las contraseñas no coinciden.",
             });
             return;
         }
@@ -52,12 +52,11 @@ export default function RegisterPage() {
             });
 
             router.push("/login");
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } catch (error: any) {
+            console.warn("Register error:", error);
             toast.error({
                 text: "Ocurrió un error al registrar.",
-                description:
-                    error.response?.data?.message || "Intenta con otro correo",
             });
         } finally {
             setLoading(false);
@@ -74,7 +73,7 @@ export default function RegisterPage() {
                     Gestor de Tareas
                 </h1>
                 <p className="text-xs md:text-sm xl:text-base text-neutral-400 text-pretty leading-relaxed">
-                    Crea tu cuenta de forma gratuita
+                    Crea tu cuenta de forma gratuita y comienza a organizar tus tareas.
                 </p>
             </header>
 
@@ -167,7 +166,17 @@ export default function RegisterPage() {
                         disabled={loading}
                         className="bg-primary hover:bg-primary/50 w-full py-3 rounded-lg text-white font-medium text-sm transition-colors duration-200 cursor-pointer"
                     >
-                        {loading ? "Creando..." : "Crear Cuenta"}
+                        {loading ? (
+                            <div className="flex items-center justify-center gap-2">
+                                <Loader2Icon className="size-4 animate-spin" />
+                                <p>Creando cuenta...</p>
+                            </div>
+                        ) : (
+                            <div className="flex items-center justify-center gap-2">
+                                <UserRoundCheckIcon className="size-4" />
+                                <p>Crear Cuenta</p>
+                            </div>
+                        )}
                     </button>
                     <div className="flex items-center w-full">
                         <div className="grow border-t border-neutral-600"></div>
@@ -176,8 +185,9 @@ export default function RegisterPage() {
                     </div>
                     <Link
                         href={"/login"}
-                        className="border border-border bg-transparent hover:bg-secondary w-full py-3 rounded-lg text-white font-medium text-sm transition-colors duration-200 text-center">
-                        Iniciar Sesión
+                        className="flex items-center justify-center gap-2 border border-border bg-transparent hover:bg-secondary w-full py-3 rounded-lg text-white font-medium text-sm transition-colors duration-200 text-center">
+                            <LogInIcon className="size-4" />
+                            Iniciar Sesión
                     </Link>
                 </article>
             </form>

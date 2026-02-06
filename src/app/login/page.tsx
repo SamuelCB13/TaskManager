@@ -1,7 +1,7 @@
 "use client";
 
 import { LoginForm } from "@/types/auth";
-import { CheckSquareIcon, EyeIcon, EyeOffIcon, KeySquareIcon, LoaderCircleIcon, LockIcon, MailCheckIcon } from "lucide-react";
+import { CheckSquareIcon, EyeIcon, EyeOffIcon, KeySquareIcon, LoaderCircleIcon, LockIcon, MailCheckIcon, UserRoundPlusIcon } from "lucide-react";
 import Link from "next/link";
 import api from "@/lib/api";
 import { useState } from "react";
@@ -30,8 +30,7 @@ export default function LoginPage() {
         } catch (error) {
             console.warn("Login error:", error);
             toast.error({
-                text: "Ha ocurrido un error.",
-                description: "Verifica tus credenciales e intenta de nuevo.",
+                text: "Ocurrió un error al iniciar.",
             });
         } finally {
             setLoading(false);
@@ -57,7 +56,7 @@ export default function LoginPage() {
                     Gestor de Tareas
                 </h1>
                 <p className="text-xs md:text-sm xl:text-base text-neutral-400 text-pretty leading-relaxed">
-                    Mini gestor de tareas
+                    Organiza y administra tus tareas de manera eficiente y sencilla.
                 </p>
             </header>
 
@@ -131,8 +130,9 @@ export default function LoginPage() {
                     </div>
                     <Link
                         href={"/register"}
-                        className="border border-border bg-transparent hover:bg-secondary w-full py-3 rounded-lg text-white font-medium text-sm transition-colors duration-200 text-center"
+                        className="flex items-center justify-center gap-2 border border-border bg-transparent hover:bg-secondary w-full py-3 rounded-lg text-white font-medium text-sm transition-colors duration-200 text-center"
                     >
+                        <UserRoundPlusIcon className="size-4" />
                         Crear una cuenta
                     </Link>
                 </article>

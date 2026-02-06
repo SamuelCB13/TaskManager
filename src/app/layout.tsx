@@ -4,7 +4,7 @@ import { Inter } from "next/font/google";
 import { Toaster } from "@pheralb/toast";
 import Navbar from "@/components/layout/Navbar";
 import { XIcon } from "lucide-react";
-import { AuthProvider } from "@/context/AuthContext";
+import { Providers } from "./providers";
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function RootLayout({
                 <div className="flex h-dvh">
                     {/* Contenido principal */}
                     <div className="flex flex-col flex-1">
-                        <AuthProvider>
+                        <Providers>
                             <Navbar />
                             <main className="flex-1 overflow-y-scroll bg-neutral-950">
                                 {children}
@@ -39,7 +39,7 @@ export default function RootLayout({
                                     }}
                                 />
                             </main>
-                        </AuthProvider>
+                        </Providers>
                     </div>
                 </div>
             </body>

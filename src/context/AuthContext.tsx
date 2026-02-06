@@ -35,30 +35,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     const login = (token: string, user: User) => {
+        // Guardar en localStorage
         localStorage.setItem("token", token);
         localStorage.setItem("user", JSON.stringify(user));
 
+        // Establecer cookie con httpOnly simulado
+        document.cookie = `token=${token}; path=/; max-age=2592000; SameSite=Lax`;
+
+        // Actualizar estado
         setIsAuthenticated(true);
         setUser(user);
 
-        router.push("/");
+        // ✅ SOLUCIÓN: Usar replace + refresh para que el middleware vea la cookie
+        router.replace("/");
+        router.refresh();
     };
 
     const logout = async () => {
-
-        // dejamos el navbar visible mientras carga
-        await new Promise((res) => setTimeout(res, 500));
-
-        router.push("/login");
-
-        // esperamos el cambio de ruta
-        await new Promise((res) => setTimeout(res, 100));
-
+        // Limpiar todo
         localStorage.removeItem("token");
         localStorage.removeItem("user");
+        document.cookie = "token=; Max-Age=0; path=/;";
 
         setIsAuthenticated(false);
         setUser(null);
+
+        // Redirigir
+        router.replace("/login");
+        router.refresh();
     };
 
     return (

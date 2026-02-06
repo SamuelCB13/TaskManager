@@ -1,45 +1,89 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { PlusIcon, SearchIcon } from "lucide-react";
 import { TasksHeader } from "@/components/dashboard/TasksHeader";
 import TasksStats from "@/components/dashboard/TasksStats";
 import TasksButtons from "@/components/dashboard/TasksButtons";
 import { TaskModal } from "@/components/modal/TaskModal";
-import { TaskCard as TaskCardOriginal } from "@/components/task/TaskCard";
+import { TaskCard } from "@/components/task/TaskCard";
 import { ConfirmDeleteModal } from "@/components/modal/ConfirmDeleteModal";
-import { useTasks } from "@/hooks/useTasks";
 import { TaskSkeleton } from "@/components/task/TaskSkeleton";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { Task } from "@/components/modal/interfaces";
-
-// ✅ Memoizar TaskCard para evitar re-renders innecesarios
-const TaskCard = TaskCardOriginal;
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+    fetchTasks,
+    createTask,
+    updateTask,
+    deleteTask,
+    selectTask,
+} from "@/store/slices/tasksSlice";
 
 export default function HomePage() {
+    const dispatch = useAppDispatch();
+
+    const {
+        items: tasks,
+        loading,
+        saving,
+        deleting,
+        selectedTask,
+    } = useAppSelector((state) => state.tasks);
+
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState<
         "all" | "pending" | "in_progress" | "done"
     >("all");
 
-    const {
-        tasks,
-        loading,
-        saving,
-        selectedTask,
-        isModalOpen,
-        createTask,
-        editTask,
-        saveTask,
-        closeModal,
-        isDeleteModalOpen,
-        requestDeleteTask,
-        confirmDeleteTask,
-        deleting,
-        cancelDelete,
-    } = useTasks();
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [taskToDelete, setTaskToDelete] = useState<number | null>(null);
 
-    // 🔹 Memoizar filtros
+    useEffect(() => {
+        dispatch(fetchTasks());
+    }, [dispatch]);
+
+    useEffect(() => {
+        if (!deleting && isDeleteModalOpen && taskToDelete === null) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setIsDeleteModalOpen(false);
+        }
+    }, [deleting, isDeleteModalOpen, taskToDelete]);
+
+    const handleCreate = () => {
+        dispatch(selectTask(null));
+        setIsModalOpen(true);
+    };
+
+    const handleEdit = useCallback((task: Task) => {
+        dispatch(selectTask(task));
+        setIsModalOpen(true);
+    }, [dispatch]);
+
+    const handleSave = (task: Task) => {
+        setIsModalOpen(false);
+        if (task.id) dispatch(updateTask(task));
+        else dispatch(createTask(task));
+    };
+
+    const requestDeleteTask = useCallback((id: number) => {
+        setTaskToDelete(id);
+        setIsDeleteModalOpen(true);
+    }, []);
+
+    const confirmDeleteTask = async () => {
+        if (taskToDelete === null) return;
+
+        try {
+            await dispatch(deleteTask(taskToDelete)).unwrap();
+            setTaskToDelete(null); // 👈 ahora sí
+        } catch (error) {
+            // si falla, NO cerramos el modal
+            console.error("Error deleting task", error);
+        }
+    };
+
     const filteredTasks = useMemo(() => {
         return tasks.filter((task) => {
             const matchesStatus =
@@ -51,24 +95,10 @@ export default function HomePage() {
         });
     }, [tasks, search, statusFilter]);
 
-    // 🔹 Memoizar contadores
     const totalTasks = tasks.length;
-    const pendingTasks = useMemo(
-        () => tasks.filter((t) => t.status === "pending").length,
-        [tasks]
-    );
-    const inProgressTasks = useMemo(
-        () => tasks.filter((t) => t.status === "in_progress").length,
-        [tasks]
-    );
-    const completedTasks = useMemo(
-        () => tasks.filter((t) => t.status === "done").length,
-        [tasks]
-    );
-
-    // 🔹 Memoizar callbacks
-    const handleEdit = useCallback((task: Task) => editTask(task), [editTask]);
-    const handleDelete = useCallback((id: number) => requestDeleteTask(id), [requestDeleteTask]);
+    const pendingTasks = tasks.filter((t) => t.status === "pending").length;
+    const inProgressTasks = tasks.filter((t) => t.status === "in_progress").length;
+    const completedTasks = tasks.filter((t) => t.status === "done").length;
 
     return (
         <section className="flex flex-col p-5 md:p-8 space-y-8 mx-auto max-w-7xl">
@@ -101,8 +131,8 @@ export default function HomePage() {
                             </div>
 
                             <button
-                                onClick={createTask}
-                                className="flex items-center gap-2 bg-primary hover:bg-primary/50 text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors duration-200 text-center cursor-pointer"
+                                onClick={handleCreate}
+                                className="flex items-center gap-2 bg-primary hover:bg-primary/50 text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors duration-200 cursor-pointer"
                             >
                                 <PlusIcon className="size-4" />
                                 Nueva Tarea
@@ -111,8 +141,10 @@ export default function HomePage() {
                     </article>
 
                     <article className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {loading || saving ? (
-                            Array.from({ length: 6 }).map((_, i) => <TaskSkeleton key={i} />)
+                        {saving ? (
+                            Array.from({ length: 6 }).map((_, i) => (
+                                <TaskSkeleton key={i} />
+                            ))
                         ) : filteredTasks.length === 0 ? (
                             <p className="col-span-full text-center text-neutral-400 text-sm">
                                 {tasks.length === 0
@@ -125,7 +157,7 @@ export default function HomePage() {
                                     key={task.id}
                                     task={task}
                                     onEdit={handleEdit}
-                                    onDelete={handleDelete}
+                                    onDelete={requestDeleteTask}
                                 />
                             ))
                         )}
@@ -136,14 +168,14 @@ export default function HomePage() {
             <TaskModal
                 open={isModalOpen}
                 task={selectedTask}
-                onSave={saveTask}
-                onClose={closeModal}
+                onSave={handleSave}
+                onClose={() => setIsModalOpen(false)}
             />
 
             <ConfirmDeleteModal
                 open={isDeleteModalOpen}
                 deleting={deleting}
-                onCancel={cancelDelete}
+                onCancel={() => setIsDeleteModalOpen(false)}
                 onConfirm={confirmDeleteTask}
             />
         </section>
